@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { registerAuthCommands } from "./commands/auth.js";
+import { registerBoardCommands } from "./commands/boards.js";
 
 const program = new Command();
 
@@ -10,5 +11,6 @@ program
   .version("0.1.0");
 
 registerAuthCommands(program);
+registerBoardCommands(program);
 
 program.parse(process.argv);
