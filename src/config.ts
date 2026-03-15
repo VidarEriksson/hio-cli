@@ -7,6 +7,7 @@ const CONFIG_FILE = path.join(CONFIG_DIR, "config.json");
 
 interface Config {
   token?: string;
+  refreshToken?: string;
   baseUrl: string;
 }
 
@@ -26,17 +27,27 @@ export function getToken(): string | undefined {
   return readConfig().token;
 }
 
+export function getRefreshToken(): string | undefined {
+  return readConfig().refreshToken;
+}
+
 export function getBaseUrl(): string {
   return readConfig().baseUrl;
 }
 
-export function saveToken(token: string): void {
+export function saveTokens(accessToken: string, refreshToken: string): void {
   const config = readConfig();
-  writeConfig({ ...config, token });
+  writeConfig({ ...config, token: accessToken, refreshToken });
 }
 
-export function clearToken(): void {
+export function saveToken(accessToken: string): void {
+  const config = readConfig();
+  writeConfig({ ...config, token: accessToken });
+}
+
+export function clearTokens(): void {
   const config = readConfig();
   delete config.token;
+  delete config.refreshToken;
   writeConfig(config);
 }
