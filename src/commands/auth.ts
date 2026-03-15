@@ -1,7 +1,7 @@
 import { Command } from "commander";
 import * as readline from "readline";
 import { createClient, handleError } from "../api.js";
-import { saveToken, clearToken, getToken } from "../config.js";
+import { saveTokens, clearTokens, getRefreshToken } from "../config.js";
 
 function prompt(question: string, hidden = false): Promise<string> {
   return new Promise((resolve) => {
@@ -51,7 +51,7 @@ export function registerAuthCommands(program: Command) {
         const password = opts.password ?? (await prompt("Password: ", true));
         const client = createClient();
         const { data } = await client.post("/auth/login", { email, password });
-        saveToken(data.accessToken);
+        saveTokens(data.accessToken, data.refreshToken);
         console.log("Logged in successfully.");
       } catch (err) {
         handleError(err);
@@ -61,8 +61,16 @@ export function registerAuthCommands(program: Command) {
   program
     .command("logout")
     .description("Log out and clear saved token")
-    .action(() => {
-      clearToken();
+    .action(async () => {
+      try {
+        const refreshToken = getRefreshToken();
+        if (refreshToken) {
+          await createClient().post("/auth/logout", { refreshToken });
+        }
+      } catch {
+        // best-effort — clear locally regardless
+      }
+      clearTokens();
       console.log("Logged out.");
     });
 

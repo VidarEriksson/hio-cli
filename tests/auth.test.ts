@@ -18,7 +18,7 @@ beforeEach(() => {
 
 function makeProgram() {
   const program = new Command();
-  program.exitOverride(); // prevent commander from calling process.exit on errors
+  program.exitOverride();
   registerAuthCommands(program);
   return program;
 }
@@ -26,13 +26,13 @@ function makeProgram() {
 // ─── login ───────────────────────────────────────────────────────────────────
 
 describe("hio login", () => {
-  it("saves token and prints success on valid credentials", async () => {
-    mockPost.mockResolvedValue({ data: { accessToken: "tok-123" } });
+  it("saves both tokens and prints success on valid credentials", async () => {
+    mockPost.mockResolvedValue({ data: { accessToken: "tok-123", refreshToken: "ref-456" } });
 
     await makeProgram().parseAsync(["login", "-e", "a@b.com", "-p", "secret"], { from: "user" });
 
     expect(mockPost).toHaveBeenCalledWith("/auth/login", { email: "a@b.com", password: "secret" });
-    expect(config.saveToken).toHaveBeenCalledWith("tok-123");
+    expect(config.saveTokens).toHaveBeenCalledWith("tok-123", "ref-456");
     expect(console.log).toHaveBeenCalledWith("Logged in successfully.");
   });
 
@@ -51,11 +51,34 @@ describe("hio login", () => {
 // ─── logout ──────────────────────────────────────────────────────────────────
 
 describe("hio logout", () => {
-  it("clears token and prints logged out", () => {
-    makeProgram().parse(["logout"], { from: "user" });
+  it("calls logout endpoint, clears tokens, and prints logged out", async () => {
+    (config.getRefreshToken as jest.Mock).mockReturnValue("ref-456");
+    mockPost.mockResolvedValue({});
 
-    expect(config.clearToken).toHaveBeenCalled();
+    await makeProgram().parseAsync(["logout"], { from: "user" });
+
+    expect(mockPost).toHaveBeenCalledWith("/auth/logout", { refreshToken: "ref-456" });
+    expect(config.clearTokens).toHaveBeenCalled();
     expect(console.log).toHaveBeenCalledWith("Logged out.");
+  });
+
+  it("still clears tokens locally if logout endpoint fails", async () => {
+    (config.getRefreshToken as jest.Mock).mockReturnValue("ref-456");
+    mockPost.mockRejectedValue(new Error("network error"));
+
+    await makeProgram().parseAsync(["logout"], { from: "user" });
+
+    expect(config.clearTokens).toHaveBeenCalled();
+    expect(console.log).toHaveBeenCalledWith("Logged out.");
+  });
+
+  it("skips logout endpoint when no refresh token is stored", async () => {
+    (config.getRefreshToken as jest.Mock).mockReturnValue(undefined);
+
+    await makeProgram().parseAsync(["logout"], { from: "user" });
+
+    expect(mockPost).not.toHaveBeenCalled();
+    expect(config.clearTokens).toHaveBeenCalled();
   });
 });
 
