@@ -3,7 +3,7 @@ import { Command } from "commander";
 import { registerAuthCommands } from "./commands/auth.js";
 import { registerBoardCommands } from "./commands/boards.js";
 import { registerSetCommands } from "./commands/set.js";
-import { getAliases } from "./config.js";
+import { expandAlias } from "./expandAlias.js";
 
 const program = new Command();
 
@@ -16,12 +16,4 @@ registerAuthCommands(program);
 registerBoardCommands(program);
 registerSetCommands(program);
 
-// Expand alias before parsing
-const args = process.argv.slice(2);
-const aliases = getAliases();
-const expanded = aliases[args[0]];
-const argv = expanded
-  ? ["node", "hio", ...expanded.split(" "), ...args.slice(1)]
-  : process.argv;
-
-program.parse(argv);
+program.parse(expandAlias(process.argv));
