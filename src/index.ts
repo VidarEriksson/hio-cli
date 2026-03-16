@@ -2,6 +2,7 @@
 import { Command } from "commander";
 import { registerAuthCommands } from "./commands/auth.js";
 import { registerBoardCommands } from "./commands/boards.js";
+import { registerSetCommands } from "./commands/set.js";
 
 const program = new Command();
 
@@ -12,5 +13,6 @@ program
 
 registerAuthCommands(program);
 registerBoardCommands(program);
+registerSetCommands(program);
 
 program.parse(process.argv);

@@ -45,6 +45,11 @@ export function saveToken(accessToken: string): void {
   writeConfig({ ...config, token: accessToken });
 }
 
+export function saveBaseUrl(url: string): void {
+  const config = readConfig();
+  writeConfig({ ...config, baseUrl: url });
+}
+
 export function clearTokens(): void {
   const config = readConfig();
   delete config.token;
