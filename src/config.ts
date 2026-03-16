@@ -9,6 +9,7 @@ interface Config {
   token?: string;
   refreshToken?: string;
   baseUrl?: string;
+  aliases?: Record<string, string>;
 }
 
 function readConfig(): Config {
@@ -53,6 +54,15 @@ export function saveToken(accessToken: string): void {
 export function saveBaseUrl(url: string): void {
   const config = readConfig();
   writeConfig({ ...config, baseUrl: url });
+}
+
+export function getAliases(): Record<string, string> {
+  return readConfig().aliases ?? {};
+}
+
+export function saveAlias(name: string, command: string): void {
+  const config = readConfig();
+  writeConfig({ ...config, aliases: { ...config.aliases, [name]: command } });
 }
 
 export function clearTokens(): void {
