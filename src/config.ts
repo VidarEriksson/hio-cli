@@ -8,12 +8,12 @@ const CONFIG_FILE = path.join(CONFIG_DIR, "config.json");
 interface Config {
   token?: string;
   refreshToken?: string;
-  baseUrl: string;
+  baseUrl?: string;
 }
 
 function readConfig(): Config {
   if (!fs.existsSync(CONFIG_FILE)) {
-    return { baseUrl: "http://localhost:3000" };
+    return {};
   }
   return JSON.parse(fs.readFileSync(CONFIG_FILE, "utf-8"));
 }
@@ -32,7 +32,12 @@ export function getRefreshToken(): string | undefined {
 }
 
 export function getBaseUrl(): string {
-  return readConfig().baseUrl;
+  const url = readConfig().baseUrl;
+  if (!url) {
+    console.error("No remote set. Run `hio set remote <url>` first.");
+    process.exit(1);
+  }
+  return url;
 }
 
 export function saveTokens(accessToken: string, refreshToken: string): void {
