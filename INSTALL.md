@@ -34,7 +34,7 @@ hio login
 
 ```bash
 hio me               # show your account
-hio ls boards        # list boards
+hio boards           # list boards
 hio logout
 
 ```
