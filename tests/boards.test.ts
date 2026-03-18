@@ -21,7 +21,7 @@ function makeProgram() {
   return program;
 }
 
-describe("hio boards ls", () => {
+describe("hio boards", () => {
   it("prints each board on its own line", async () => {
     mockGet.mockResolvedValue({
       data: {
@@ -32,7 +32,7 @@ describe("hio boards ls", () => {
       },
     });
 
-    await makeProgram().parseAsync(["ls", "boards"], { from: "user" });
+    await makeProgram().parseAsync(["boards"], { from: "user" });
 
     expect(mockGet).toHaveBeenCalledWith("/boards");
     expect(console.log).toHaveBeenCalledWith("[1] Design");
@@ -42,7 +42,7 @@ describe("hio boards ls", () => {
   it("prints a message when there are no boards", async () => {
     mockGet.mockResolvedValue({ data: { boards: [] } });
 
-    await makeProgram().parseAsync(["ls", "boards"], { from: "user" });
+    await makeProgram().parseAsync(["boards"], { from: "user" });
 
     expect(console.log).toHaveBeenCalledWith("No boards found.");
   });
@@ -52,7 +52,7 @@ describe("hio boards ls", () => {
     (api.handleError as unknown as jest.Mock).mockImplementation(() => { throw new Error("handled"); });
 
     await expect(
-      makeProgram().parseAsync(["ls", "boards"], { from: "user" })
+      makeProgram().parseAsync(["boards"], { from: "user" })
     ).rejects.toThrow("handled");
 
     expect(api.handleError).toHaveBeenCalled();
