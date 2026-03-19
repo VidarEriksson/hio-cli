@@ -35,6 +35,58 @@ hio login
 ```bash
 hio me               # show your account
 hio boards           # list boards
+hio switch <id>      # select a board
 hio logout
+```
 
+## Shell prompt integration
+
+Show the current board in your prompt with `hio on`, hide it with `hio off`.
+
+**bash** — run once to install:
+```bash
+cat >> ~/.bashrc << 'EOF'
+hio_board() { b=$(command hio current 2>/dev/null); [ -n "$b" ] && echo "($b) "; }
+hio() {
+  if [ "$1" = "on" ]; then
+    PS1_ORIG="${PS1_ORIG:-$PS1}"
+    PS1='\u@\h:~$(hio_board)\$ '
+  elif [ "$1" = "off" ]; then
+    PS1="${PS1_ORIG:-$PS1}"
+  else
+    command hio "$@"
+  fi
+}
+EOF
+source ~/.bashrc
+```
+
+**zsh** — run once to install:
+```zsh
+cat >> ~/.zshrc << 'EOF'
+hio_board() { b=$(command hio current 2>/dev/null); [ -n "$b" ] && echo "($b) "; }
+hio() {
+  if [ "$1" = "on" ]; then
+    PS1_ORIG="${PS1_ORIG:-$PROMPT}"
+    PROMPT='%n@%m:~$(hio_board)%% '
+  elif [ "$1" = "off" ]; then
+    PROMPT="${PS1_ORIG:-$PROMPT}"
+  else
+    command hio "$@"
+  fi
+}
+EOF
+source ~/.zshrc
+```
+
+Then toggle with:
+```bash
+hio on   # show board in prompt
+hio off  # hide it
+```
+
+Your prompt will look like:
+
+```
+vidar@hostname:~(Design) $
 ```
