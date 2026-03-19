@@ -10,6 +10,8 @@ interface Config {
   refreshToken?: string;
   baseUrl?: string;
   aliases?: Record<string, string>;
+  currentBoardId?: number;
+  currentBoardName?: string;
 }
 
 function readConfig(): Config {
@@ -63,6 +65,19 @@ export function getAliases(): Record<string, string> {
 export function saveAlias(name: string, command: string): void {
   const config = readConfig();
   writeConfig({ ...config, aliases: { ...config.aliases, [name]: command } });
+}
+
+export function getCurrentBoardId(): number | undefined {
+  return readConfig().currentBoardId;
+}
+
+export function saveCurrentBoardId(id: number, name: string): void {
+  const config = readConfig();
+  writeConfig({ ...config, currentBoardId: id, currentBoardName: name });
+}
+
+export function getCurrentBoardName(): string | undefined {
+  return readConfig().currentBoardName;
 }
 
 export function clearTokens(): void {
