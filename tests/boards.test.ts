@@ -38,8 +38,8 @@ describe("hio boards", () => {
     await makeProgram().parseAsync(["boards"], { from: "user" });
 
     expect(mockGet).toHaveBeenCalledWith("/boards");
-    expect(console.log).toHaveBeenCalledWith("  Design");
-    expect(console.log).toHaveBeenCalledWith("  Backend");
+    expect(console.log).toHaveBeenCalledWith("  Design (1)");
+    expect(console.log).toHaveBeenCalledWith("  Backend (2)");
   });
 
   it("marks the currently selected board", async () => {
@@ -55,8 +55,8 @@ describe("hio boards", () => {
 
     await makeProgram().parseAsync(["boards"], { from: "user" });
 
-    expect(console.log).toHaveBeenCalledWith("  Design");
-    expect(console.log).toHaveBeenCalledWith("* Backend");
+    expect(console.log).toHaveBeenCalledWith("  Design (1)");
+    expect(console.log).toHaveBeenCalledWith("* Backend (2)");
   });
 
   it("prints a message when there are no boards", async () => {
