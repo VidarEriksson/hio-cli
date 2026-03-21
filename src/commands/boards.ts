@@ -16,7 +16,7 @@ export function registerBoardCommands(program: Command) {
         const currentId = getCurrentBoardId();
         for (const b of data.boards) {
           const marker = b.id === currentId ? "* " : "  ";
-          console.log(`${marker}${b.name} (${b.id})`);
+          console.log(`${marker}${b.id} ${b.name}`);
         }
       } catch (err) {
         handleError(err);
