@@ -4,6 +4,37 @@ import { createClient, handleError } from "../api.js";
 import { getCurrentBoardId, getCurrentBoardName } from "../config.js";
 
 export function registerTaskCommands(program: Command) {
+  const taskCmd = program.command("task").description("Manage tasks");
+  taskCmd
+    .command("add")
+    .description("Add a task to the current board")
+    .requiredOption("-t, --title <title>", "Task title")
+    .action(async (opts) => {
+      const boardId = getCurrentBoardId();
+      if (!boardId) {
+        console.error("No board selected. Run `hio switch <id>` first.");
+        process.exit(1);
+      }
+      let firstColumn: any;
+      try {
+        const { data } = await createClient().get(`/boards/${boardId}`);
+        firstColumn = data.board.columns[0];
+      } catch (err) {
+        handleError(err);
+        return;
+      }
+      if (!firstColumn) {
+        console.error("Board has no columns.");
+        process.exit(1);
+      }
+      try {
+        await createClient().post(`/columns/${firstColumn.id}/tasks`, { title: opts.title });
+        console.log(`Task "${opts.title}" added to "${firstColumn.name}".`);
+      } catch (err) {
+        handleError(err);
+      }
+    });
+
   program
     .command("tasks")
     .description("List tasks in the current board")
