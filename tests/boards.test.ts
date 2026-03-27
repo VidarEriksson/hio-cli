@@ -29,8 +29,8 @@ describe("hio boards", () => {
     mockGet.mockResolvedValue({
       data: {
         boards: [
-          { id: 1, name: "Design" },
-          { id: 2, name: "Backend" },
+          { id: 1, name: "Design", org: null },
+          { id: 2, name: "Backend", org: { name: "Acme" } },
         ],
       },
     });
@@ -38,8 +38,8 @@ describe("hio boards", () => {
     await makeProgram().parseAsync(["boards"], { from: "user" });
 
     expect(mockGet).toHaveBeenCalledWith("/boards");
-    expect(console.log).toHaveBeenCalledWith("  1 Design");
-    expect(console.log).toHaveBeenCalledWith("  2 Backend");
+    expect(console.log).toHaveBeenCalledWith("  1 Design [personal]");
+    expect(console.log).toHaveBeenCalledWith("  2 Backend [org: Acme]");
   });
 
   it("marks the currently selected board", async () => {
@@ -47,16 +47,16 @@ describe("hio boards", () => {
     mockGet.mockResolvedValue({
       data: {
         boards: [
-          { id: 1, name: "Design" },
-          { id: 2, name: "Backend" },
+          { id: 1, name: "Design", org: null },
+          { id: 2, name: "Backend", org: null },
         ],
       },
     });
 
     await makeProgram().parseAsync(["boards"], { from: "user" });
 
-    expect(console.log).toHaveBeenCalledWith("  1 Design");
-    expect(console.log).toHaveBeenCalledWith("* 2 Backend");
+    expect(console.log).toHaveBeenCalledWith("  1 Design [personal]");
+    expect(console.log).toHaveBeenCalledWith("* 2 Backend [personal]");
   });
 
   it("prints a message when there are no boards", async () => {

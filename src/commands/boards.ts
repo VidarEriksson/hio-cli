@@ -16,7 +16,8 @@ export function registerBoardCommands(program: Command) {
         const currentId = getCurrentBoardId();
         for (const b of data.boards) {
           const marker = b.id === currentId ? "* " : "  ";
-          console.log(`${marker}${b.id} ${b.name}`);
+          const scope = b.org ? `[org: ${b.org.name}]` : "[personal]";
+          console.log(`${marker}${b.id} ${b.name} ${scope}`);
         }
       } catch (err) {
         handleError(err);
