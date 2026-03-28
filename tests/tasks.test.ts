@@ -13,7 +13,8 @@ import * as config from "../src/config";
 import { registerTaskCommands } from "../src/commands/tasks";
 
 const mockGet = jest.fn();
-const mockClient = { get: mockGet };
+const mockPost = jest.fn();
+const mockClient = { get: mockGet, post: mockPost };
 
 beforeEach(() => {
   (api.createClient as jest.Mock).mockReturnValue(mockClient);
@@ -28,6 +29,50 @@ function makeProgram() {
   registerTaskCommands(program);
   return program;
 }
+
+describe("hio task add", () => {
+  it("exits with error when no board is selected", async () => {
+    (config.getCurrentBoardId as jest.Mock).mockReturnValue(undefined);
+
+    await expect(
+      makeProgram().parseAsync(["task", "add", "-t", "My task"], { from: "user" })
+    ).rejects.toThrow("process.exit");
+
+    expect(console.error).toHaveBeenCalledWith("No board selected. Run `hio switch <id>` first.");
+  });
+
+  it("posts task to first column and prints confirmation", async () => {
+    (config.getCurrentBoardId as jest.Mock).mockReturnValue(1);
+    mockGet.mockResolvedValue({
+      data: {
+        board: {
+          columns: [
+            { id: 7, name: "Todo", tasks: [] },
+            { id: 8, name: "Done", tasks: [] },
+          ],
+        },
+      },
+    });
+    mockPost.mockResolvedValue({ data: { task: { id: 42, title: "My task" } } });
+
+    await makeProgram().parseAsync(["task", "add", "-t", "My task"], { from: "user" });
+
+    expect(mockGet).toHaveBeenCalledWith("/boards/1");
+    expect(mockPost).toHaveBeenCalledWith("/columns/7/tasks", { title: "My task" });
+    expect(console.log).toHaveBeenCalledWith('Task "My task" added to "Todo".');
+  });
+
+  it("exits with error when board has no columns", async () => {
+    (config.getCurrentBoardId as jest.Mock).mockReturnValue(1);
+    mockGet.mockResolvedValue({ data: { board: { columns: [] } } });
+
+    await expect(
+      makeProgram().parseAsync(["task", "add", "-t", "My task"], { from: "user" })
+    ).rejects.toThrow("process.exit");
+
+    expect(console.error).toHaveBeenCalledWith("Board has no columns.");
+  });
+});
 
 describe("hio tasks", () => {
   it("exits with error when no board is selected", async () => {
