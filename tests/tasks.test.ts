@@ -72,6 +72,43 @@ describe("hio task add", () => {
 
     expect(console.error).toHaveBeenCalledWith("Board has no columns.");
   });
+
+  it("posts task to named column when -c is given", async () => {
+    (config.getCurrentBoardId as jest.Mock).mockReturnValue(1);
+    mockGet.mockResolvedValue({
+      data: {
+        board: {
+          columns: [
+            { id: 7, name: "Todo", tasks: [] },
+            { id: 8, name: "In Progress", tasks: [] },
+          ],
+        },
+      },
+    });
+    mockPost.mockResolvedValue({ data: { task: { id: 43, title: "My task" } } });
+
+    await makeProgram().parseAsync(["task", "add", "-t", "My task", "-c", "In Progress"], { from: "user" });
+
+    expect(mockPost).toHaveBeenCalledWith("/columns/8/tasks", { title: "My task" });
+    expect(console.log).toHaveBeenCalledWith('Task "My task" added to "In Progress".');
+  });
+
+  it("exits with error when named column is not found", async () => {
+    (config.getCurrentBoardId as jest.Mock).mockReturnValue(1);
+    mockGet.mockResolvedValue({
+      data: {
+        board: {
+          columns: [{ id: 7, name: "Todo", tasks: [] }],
+        },
+      },
+    });
+
+    await expect(
+      makeProgram().parseAsync(["task", "add", "-t", "My task", "-c", "Nonexistent"], { from: "user" })
+    ).rejects.toThrow("process.exit");
+
+    expect(console.error).toHaveBeenCalledWith('Column "Nonexistent" not found.');
+  });
 });
 
 describe("hio tasks", () => {

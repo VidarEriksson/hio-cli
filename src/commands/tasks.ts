@@ -9,27 +9,39 @@ export function registerTaskCommands(program: Command) {
     .command("add")
     .description("Add a task to the current board")
     .requiredOption("-t, --title <title>", "Task title")
+    .option("-c, --column <name>", "Column to add the task to (defaults to first column)")
     .action(async (opts) => {
       const boardId = getCurrentBoardId();
       if (!boardId) {
         console.error("No board selected. Run `hio switch <id>` first.");
         process.exit(1);
       }
-      let firstColumn: any;
+      let column: any;
+      let columnNotFound = false;
       try {
         const { data } = await createClient().get(`/boards/${boardId}`);
-        firstColumn = data.board.columns[0];
+        const columns = data.board.columns;
+        if (opts.column) {
+          column = columns.find((c: any) => c.name.toLowerCase() === opts.column.toLowerCase());
+          if (!column) columnNotFound = true;
+        } else {
+          column = columns[0];
+        }
       } catch (err) {
         handleError(err);
         return;
       }
-      if (!firstColumn) {
+      if (columnNotFound) {
+        console.error(`Column "${opts.column}" not found.`);
+        process.exit(1);
+      }
+      if (!column) {
         console.error("Board has no columns.");
         process.exit(1);
       }
       try {
-        await createClient().post(`/columns/${firstColumn.id}/tasks`, { title: opts.title });
-        console.log(`Task "${opts.title}" added to "${firstColumn.name}".`);
+        await createClient().post(`/columns/${column.id}/tasks`, { title: opts.title });
+        console.log(`Task "${opts.title}" added to "${column.name}".`);
       } catch (err) {
         handleError(err);
       }
